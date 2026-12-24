@@ -1,114 +1,41 @@
 package com.minisupermarket.util;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.regex.Pattern;
+import javax.swing.JOptionPane;
+import java.awt.Component;
+import java.sql.SQLException;
+import java.text.DecimalFormat;
 
 /**
- * Tien ich kiem tra hop le du lieu dau vao (Validation).
+ * Lop tien ich kiem tra du lieu va dinh dang hien thi don gian.
  */
 public class ValidationUtil {
 
-    private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{2,20}$");
-    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z0-9_.-]{3,50}$");
-    private static final Pattern PHONE_PATTERN = Pattern.compile("^0\\d{8,10}$");
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-    public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DecimalFormat MONEY_FMT = new DecimalFormat("#,##0");
 
-    public static boolean isBlank(String value) {
-        return value == null || value.trim().isEmpty();
-    }
-
-    public static boolean isValidCode(String code) {
-        return code != null && CODE_PATTERN.matcher(code.trim()).matches();
-    }
-
-    public static boolean isValidUsername(String username) {
-        return username != null && USERNAME_PATTERN.matcher(username.trim()).matches();
+    public static boolean isEmpty(String s) {
+        return s == null || s.trim().isEmpty();
     }
 
     public static boolean isValidPhone(String phone) {
-        return phone != null && PHONE_PATTERN.matcher(phone.trim()).matches();
+        return phone != null && phone.trim().matches("^0\\d{8,10}$");
     }
 
-    public static boolean isValidEmail(String email) {
-        if (isBlank(email)) {
-            return true; // Email la truong tuy chon; neu nhap thi phai dung dinh dang
-        }
-        return EMAIL_PATTERN.matcher(email.trim()).matches();
+    public static String formatMoney(double amount) {
+        return MONEY_FMT.format(amount) + " đ";
     }
 
-    public static boolean isValidLength(String value, int min, int max) {
-        if (value == null) return min == 0;
-        int len = value.trim().length();
-        return len >= min && len <= max;
-    }
-
-    public static BigDecimal parsePositiveDecimal(String text, String fieldName) {
-        if (isBlank(text)) {
-            throw new IllegalArgumentException(fieldName + " không được để trống.");
-        }
-        try {
-            String normalized = text.trim().replace(",", "").replace(" ", "");
-            BigDecimal val = new BigDecimal(normalized);
-            if (val.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new IllegalArgumentException(fieldName + " phải lớn hơn 0.");
+    public static void showSqlError(Component parent, String action, Exception e) {
+        String msg = e.getMessage();
+        if (e instanceof SQLException) {
+            int code = ((SQLException) e).getErrorCode();
+            if (code == 1062) {
+                msg = "Mã hoặc dữ liệu duy nhất đã tồn tại trong CSDL!";
+            } else if (code == 1451) {
+                msg = "Không thể xóa vì dữ liệu đang được sử dụng ở bảng khác!";
+            } else if (code == 0) {
+                msg = "Không kết nối được tới MySQL. Hãy kiểm tra XAMPP đã bật MySQL chưa!";
             }
-            return val;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(fieldName + " phải là số hợp lệ.");
         }
-    }
-
-    public static BigDecimal parseNonNegativeDecimal(String text, String fieldName) {
-        if (isBlank(text)) {
-            return BigDecimal.ZERO;
-        }
-        try {
-            String normalized = text.trim().replace(",", "").replace(" ", "");
-            BigDecimal val = new BigDecimal(normalized);
-            if (val.compareTo(BigDecimal.ZERO) < 0) {
-                throw new IllegalArgumentException(fieldName + " không được âm.");
-            }
-            return val;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(fieldName + " phải là số hợp lệ.");
-        }
-    }
-
-    public static int parseNonNegativeInt(String text, String fieldName) {
-        if (isBlank(text)) {
-            throw new IllegalArgumentException(fieldName + " không được để trống.");
-        }
-        try {
-            int val = Integer.parseInt(text.trim());
-            if (val < 0) {
-                throw new IllegalArgumentException(fieldName + " không được âm.");
-            }
-            return val;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(fieldName + " phải là số nguyên hợp lệ.");
-        }
-    }
-
-    public static int parsePositiveInt(String text, String fieldName) {
-        int val = parseNonNegativeInt(text, fieldName);
-        if (val <= 0) {
-            throw new IllegalArgumentException(fieldName + " phải lớn hơn 0.");
-        }
-        return val;
-    }
-
-    public static LocalDate parseOptionalDate(String text, String fieldName) {
-        if (isBlank(text)) {
-            return null;
-        }
-        try {
-            return LocalDate.parse(text.trim(), DATE_FORMATTER);
-        } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException(fieldName + " phải đúng định dạng yyyy-MM-dd (ví dụ: 2027-06-30).");
-        }
+        JOptionPane.showMessageDialog(parent, action + ":\n" + msg, "Lỗi", JOptionPane.ERROR_MESSAGE);
     }
 }

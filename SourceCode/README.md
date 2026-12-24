@@ -1,51 +1,17 @@
-# Hệ thống Quản lý Siêu thị Mini (Java Swing + JDBC + MySQL)
+# Phần mềm Quản lý Siêu thị Mini (Java Swing + JDBC + MySQL)
 
 **Học phần:** Công nghệ Java  
-**Đề tài:** Quản lý siêu thị mini (UTC Mart)
+**Nhóm thực hiện:**
+1. Nguyễn Trần Nhật Vũ (Nhóm trưởng)
+2. Võ Hữu Thịnh
+3. Dương Thu Trang
+4. Nguyễn Tuấn Anh
 
-## Nhóm thực hiện
-1. **Nguyễn Trần Nhật Vũ** (Nhóm trưởng)
-2. **Võ Hữu Thịnh**
-3. **Dương Thu Trang**
-4. **Nguyễn Tuấn Anh**
+## Hướng dẫn chạy
+1. Bật **MySQL** trong XAMPP.
+2. Import file `database/quan_ly_sieu_thi_mini.sql` vào MySQL (phpMyAdmin).
+3. Mở thư mục `SourceCode` bằng **Apache NetBeans 25** và bấm **Run (F6)** (hoặc chạy `java -jar target/MiniSupermarket-1.0.0.jar`).
 
-## Yêu cầu môi trường
-- **JDK:** Java 17 trở lên (khuyên dùng Eclipse Temurin JDK 21 LTS)
-- **IDE:** Apache NetBeans 25 (Maven tích hợp sẵn)
-- **CSDL:** MySQL / MariaDB (XAMPP)
-
-## Hướng dẫn cài đặt & chạy chương trình
-
-### Bước 1: Tạo cơ sở dữ liệu trên MySQL (XAMPP)
-1. Mở **XAMPP Control Panel** và bấm **Start** cho **MySQL** (và Apache nếu dùng phpMyAdmin).
-2. Mở phpMyAdmin (`http://localhost/phpmyadmin`) hoặc MySQL CLI, import file:
-   `database/quan_ly_sieu_thi_mini.sql`
-   File này sẽ tự động tạo database `quan_ly_sieu_thi_mini` gồm **10 bảng** kèm dữ liệu mẫu.
-
-### Bước 2: Mở và chạy bằng Apache NetBeans 25
-1. Mở NetBeans 25 → **File → Open Project...** → chọn thư mục `SourceCode`.
-2. Nhấn chuột phải vào project → **Build with Dependencies** (hoặc **Clean and Build**) để Maven tải thư viện (`mysql-connector-j`, `flatlaf`, `jfreechart`, `openpdf`, `poi-ooxml`).
-3. Nhấn **Run (F6)** để khởi chạy ứng dụng.
-4. Nếu MySQL của bạn có mật khẩu hoặc đổi port, nhấn nút **"Cấu hình kết nối MySQL..."** ngay trên màn hình Đăng nhập.
-
-### Hoặc chạy file thực thi `.jar` độc lập
-```bash
-java -jar target/MiniSupermarket-1.0.0.jar
-```
-
-## Tài khoản đăng nhập mẫu
-| Tên đăng nhập | Mật khẩu | Vai trò | Nhân viên |
-| :--- | :--- | :--- | :--- |
-| `admin` | `123456` | `ADMIN` (Quản trị viên) | Nguyễn Trần Nhật Vũ |
-| `trang` | `123456` | `ADMIN` (Quản trị viên) | Dương Thu Trang |
-| `thinh` | `123456` | `THU_NGAN` (Thu ngân) | Võ Hữu Thịnh |
-| `tuananh` | `123456` | `THU_NGAN` (Thu ngân) | Nguyễn Tuấn Anh |
-
-## Chức năng chính
-- Đăng nhập, phân quyền (`ADMIN` / `THU_NGAN`), đổi mật khẩu, mã hóa mật khẩu SHA-256.
-- Tổng quan (Dashboard) với các chỉ số KPI và cảnh báo sản phẩm sắp hết hàng / sắp hết hạn sử dụng.
-- Bán hàng (POS): tìm sản phẩm, giỏ hàng, tra cứu & đổi/tích điểm khách hàng thành viên, thanh toán với JDBC Transaction (tự động trừ tồn kho), xuất hóa đơn PDF tiếng Việt.
-- Quản lý Sản phẩm & Danh mục: CRUD đầy đủ, tìm kiếm đa điều kiện (từ khóa, danh mục, khoảng giá, sắp hết hàng), đính kèm ảnh sản phẩm, xuất danh sách Excel (`.xlsx`).
-- Quản lý Nhập kho: tạo phiếu nhập từ nhà cung cấp, tự động cộng tồn kho bằng JDBC Transaction, xem lịch sử phiếu nhập.
-- Quản lý Nhà cung cấp, Khách hàng thành viên, Nhân viên & Tài khoản.
-- Thống kê doanh thu theo ngày/tháng/năm kèm biểu đồ cột & biểu đồ tròn (JFreeChart), Top 10 sản phẩm bán chạy và xuất báo cáo Excel.
+## Tài khoản mẫu
+- Quản trị: `admin` / `123456` (Nguyễn Trần Nhật Vũ), `trang` / `123456` (Dương Thu Trang)
+- Nhân viên: `thinh` / `123456` (Võ Hữu Thịnh), `tuananh` / `123456` (Nguyễn Tuấn Anh)

@@ -1,8 +1,5 @@
 package com.minisupermarket.model;
 
-/**
- * Model dai dien cho bang danh_muc (Loai san pham).
- */
 public class Category {
     private String maDm;
     private String tenDm;

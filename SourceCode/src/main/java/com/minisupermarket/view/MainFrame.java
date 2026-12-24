@@ -1,286 +1,176 @@
 package com.minisupermarket.view;
 
+import com.minisupermarket.dao.AccountDAO;
 import com.minisupermarket.model.Account;
-import com.minisupermarket.util.SessionManager;
-import com.minisupermarket.util.UIHelper;
+import com.minisupermarket.util.ValidationUtil;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.InputEvent;
-import java.awt.event.KeyEvent;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
- * Cua so chinh (Main Form) cua ung dung Quan ly Sieu thi Mini.
- * Bao gom JMenuBar voi phim tat, Sidebar dieu huong phan quyen va CardLayout quan ly cac module.
+ * Cua so chinh cua chuong trinh su dung JMenuBar va JTabbedPane co ban.
  */
 public class MainFrame extends JFrame {
 
-    private final CardLayout cardLayout = new CardLayout();
-    private final JPanel contentPanel = new JPanel(cardLayout);
-    private final Map<String, JButton> navButtons = new LinkedHashMap<>();
+    private final Account currentAccount;
+    private final JTabbedPane tabbedPane = new JTabbedPane();
 
-    private final DashboardPanel dashboardPanel = new DashboardPanel();
-    private final PosPanel posPanel = new PosPanel();
-    private final ProductPanel productPanel = new ProductPanel();
-    private final ImportPanel importPanel = new ImportPanel();
-    private final SupplierPanel supplierPanel = new SupplierPanel();
-    private final CustomerPanel customerPanel = new CustomerPanel();
-    private final EmployeeAccountPanel employeeAccountPanel = new EmployeeAccountPanel();
-    private final StatisticsPanel statisticsPanel = new StatisticsPanel();
+    private final SalesPanel salesPanel;
+    private final ProductPanel productPanel;
+    private final CategoryPanel categoryPanel;
+    private final CustomerPanel customerPanel;
+    private final StatsPanel statsPanel;
+    private AccountPanel accountPanel;
 
-    private final JLabel lblHeaderTitle = new JLabel("Tổng quan hệ thống");
-    private final JLabel lblClock = new JLabel();
-    private String currentCard = "DASHBOARD";
-
-    public MainFrame() {
-        setTitle("Hệ thống Quản lý Siêu thị Mini - UTC Mart");
-        setIconImage(UIHelper.createAppIcon());
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1280, 760);
-        setMinimumSize(new Dimension(1040, 650));
+    public MainFrame(Account account) {
+        this.currentAccount = account;
+        setTitle("Quản lý Siêu thị Mini");
+        setSize(960, 620);
         setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        initMenuBar();
-        initLayout();
-        startClock();
-        switchCard("DASHBOARD", "Tổng quan hệ thống");
-    }
-
-    private void initMenuBar() {
+        // Tao MenuBar
         JMenuBar menuBar = new JMenuBar();
 
-        JMenu mSystem = new JMenu("Hệ thống");
-        JMenuItem miChangePass = new JMenuItem("Đổi mật khẩu");
-        miChangePass.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK));
-        miChangePass.addActionListener(e -> new ChangePasswordDialog(this).setVisible(true));
+        JMenu mHeThong = new JMenu("Hệ thống");
+        JMenuItem miDoiMk = new JMenuItem("Đổi mật khẩu");
+        JMenuItem miDangXuat = new JMenuItem("Đăng xuất");
+        JMenuItem miThoat = new JMenuItem("Thoát");
 
-        JMenuItem miDbConfig = new JMenuItem("Cấu hình kết nối MySQL");
-        miDbConfig.addActionListener(e -> new DbConfigDialog(this).setVisible(true));
+        miDoiMk.addActionListener(e -> doiMatKhau());
+        miDangXuat.addActionListener(e -> dangXuat());
+        miThoat.addActionListener(e -> System.exit(0));
 
-        JMenuItem miLogout = new JMenuItem("Đăng xuất");
-        miLogout.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK));
-        miLogout.addActionListener(e -> onLogout());
+        mHeThong.add(miDoiMk);
+        mHeThong.add(miDangXuat);
+        mHeThong.addSeparator();
+        mHeThong.add(miThoat);
 
-        JMenuItem miExit = new JMenuItem("Thoát");
-        miExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
-        miExit.addActionListener(e -> onExit());
+        JMenu mTroGiup = new JMenu("Trợ giúp");
+        JMenuItem miGioiThieu = new JMenuItem("Thông tin nhóm");
+        miGioiThieu.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                "Phần mềm Quản lý Siêu thị Mini\n"
+                        + "Học phần: Công nghệ Java\n\n"
+                        + "Nhóm thực hiện:\n"
+                        + "1. Nguyễn Trần Nhật Vũ (Nhóm trưởng)\n"
+                        + "2. Võ Hữu Thịnh\n"
+                        + "3. Dương Thu Trang\n"
+                        + "4. Nguyễn Tuấn Anh",
+                "Thông tin chương trình", JOptionPane.INFORMATION_MESSAGE));
+        mTroGiup.add(miGioiThieu);
 
-        mSystem.add(miChangePass);
-        mSystem.add(miDbConfig);
-        mSystem.addSeparator();
-        mSystem.add(miLogout);
-        mSystem.add(miExit);
-
-        JMenu mFunc = new JMenu("Chức năng");
-        addMenuShortcut(mFunc, "Tổng quan (Dashboard)", KeyEvent.VK_1, "DASHBOARD", "Tổng quan hệ thống");
-        addMenuShortcut(mFunc, "Bán hàng (POS)", KeyEvent.VK_2, "POS", "Bán hàng & Lịch sử hóa đơn");
-        addMenuShortcut(mFunc, "Sản phẩm & Danh mục", KeyEvent.VK_3, "PRODUCT", "Quản lý Sản phẩm & Danh mục");
-        addMenuShortcut(mFunc, "Nhập kho", KeyEvent.VK_4, "IMPORT", "Quản lý Nhập kho");
-        addMenuShortcut(mFunc, "Nhà cung cấp", KeyEvent.VK_5, "SUPPLIER", "Quản lý Nhà cung cấp");
-        addMenuShortcut(mFunc, "Khách hàng", KeyEvent.VK_6, "CUSTOMER", "Quản lý Khách hàng thành viên");
-        addMenuShortcut(mFunc, "Thống kê & Biểu đồ", KeyEvent.VK_7, "STATS", "Thống kê Doanh thu & Biểu đồ");
-        if (SessionManager.isAdmin()) {
-            addMenuShortcut(mFunc, "Nhân viên & Tài khoản", KeyEvent.VK_8, "EMPLOYEE", "Quản lý Nhân viên & Phân quyền");
-        }
-        mFunc.addSeparator();
-        JMenuItem miRefresh = new JMenuItem("Làm mới màn hình hiện tại");
-        miRefresh.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0));
-        miRefresh.addActionListener(e -> refreshCurrentCard());
-        mFunc.add(miRefresh);
-
-        JMenu mHelp = new JMenu("Trợ giúp");
-        JMenuItem miAbout = new JMenuItem("Thông tin nhóm & phần mềm");
-        miAbout.addActionListener(e -> UIHelper.showInfo(this,
-                """
-                HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (UTC MART)
-                Học phần: Công nghệ Java (Java Swing + JDBC + MySQL)
-
-                Nhóm thực hiện (4 thành viên):
-                1. Nguyễn Trần Nhật Vũ (Nhóm trưởng)
-                2. Võ Hữu Thịnh
-                3. Dương Thu Trang
-                4. Nguyễn Tuấn Anh
-
-                Phím tắt nhanh: Ctrl+1..8 chuyển màn hình | F5 làm mới | Ctrl+P đổi mật khẩu
-                """));
-        mHelp.add(miAbout);
-
-        menuBar.add(mSystem);
-        menuBar.add(mFunc);
-        menuBar.add(mHelp);
+        menuBar.add(mHeThong);
+        menuBar.add(mTroGiup);
         setJMenuBar(menuBar);
-    }
 
-    private void addMenuShortcut(JMenu menu, String label, int keyCode, String card, String title) {
-        JMenuItem item = new JMenuItem(label);
-        item.setAccelerator(KeyStroke.getKeyStroke(keyCode, InputEvent.CTRL_DOWN_MASK));
-        item.addActionListener(e -> switchCard(card, title));
-        menu.add(item);
-    }
+        // Thanh thong tin nguoi dung phia tren
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        JLabel lblTitle = new JLabel("HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI");
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 15));
 
-    private void initLayout() {
-        JPanel root = new JPanel(new BorderLayout());
+        String roleText = account.isAdmin() ? "Quản trị" : "Nhân viên";
+        JLabel lblUser = new JLabel("Người dùng: " + account.getHoTen() + " (" + roleText + ")");
+        topPanel.add(lblTitle, BorderLayout.WEST);
+        topPanel.add(lblUser, BorderLayout.EAST);
 
-        // --- Sidebar ---
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(UIHelper.SIDEBAR_BG);
-        sidebar.setPreferredSize(new Dimension(230, 0));
+        // Cac Tab chuc nang
+        salesPanel = new SalesPanel(currentAccount);
+        productPanel = new ProductPanel();
+        categoryPanel = new CategoryPanel();
+        customerPanel = new CustomerPanel();
+        statsPanel = new StatsPanel();
 
-        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 14));
-        brand.setOpaque(false);
-        JLabel lblBrand = new JLabel("UTC MINI MART");
-        lblBrand.setFont(new Font("Segoe UI", Font.BOLD, 17));
-        lblBrand.setForeground(Color.WHITE);
-        lblBrand.setIcon(UIHelper.createSymbolIcon("M", UIHelper.PRIMARY));
-        lblBrand.setIconTextGap(10);
-        brand.add(lblBrand);
-        sidebar.add(brand, BorderLayout.NORTH);
+        tabbedPane.addTab("Bán hàng", salesPanel);
+        tabbedPane.addTab("Quản lý Sản phẩm", productPanel);
+        tabbedPane.addTab("Quản lý Danh mục", categoryPanel);
+        tabbedPane.addTab("Quản lý Khách hàng", customerPanel);
+        tabbedPane.addTab("Thống kê doanh thu", statsPanel);
 
-        JPanel navList = new JPanel();
-        navList.setOpaque(false);
-        navList.setLayout(new BoxLayout(navList, BoxLayout.Y_AXIS));
-        navList.setBorder(new EmptyBorder(6, 10, 6, 10));
-
-        addNavButton(navList, "DASHBOARD", "Tổng quan", "Tổng quan hệ thống");
-        addNavButton(navList, "POS", "Bán hàng (POS)", "Bán hàng & Lịch sử hóa đơn");
-        addNavButton(navList, "PRODUCT", "Sản phẩm & Danh mục", "Quản lý Sản phẩm & Danh mục");
-        addNavButton(navList, "IMPORT", "Nhập kho", "Quản lý Nhập kho");
-        addNavButton(navList, "SUPPLIER", "Nhà cung cấp", "Quản lý Nhà cung cấp");
-        addNavButton(navList, "CUSTOMER", "Khách hàng", "Quản lý Khách hàng thành viên");
-        addNavButton(navList, "STATS", "Thống kê & Biểu đồ", "Thống kê Doanh thu & Biểu đồ");
-        if (SessionManager.isAdmin()) {
-            addNavButton(navList, "EMPLOYEE", "Nhân viên & Tài khoản", "Quản lý Nhân viên & Phân quyền");
+        if (currentAccount.isAdmin()) {
+            accountPanel = new AccountPanel(currentAccount);
+            tabbedPane.addTab("Quản lý Tài khoản", accountPanel);
         }
-        sidebar.add(navList, BorderLayout.CENTER);
 
-        // User info card at bottom of sidebar
-        Account acc = SessionManager.getCurrentAccount();
-        JPanel userBox = new JPanel(new BorderLayout(4, 6));
-        userBox.setBackground(new Color(17, 24, 39));
-        userBox.setBorder(new EmptyBorder(12, 12, 12, 12));
+        // Tu dong tai lai du lieu khi chuyen tab
+        tabbedPane.addChangeListener(e -> reloadCurrentTab());
 
-        String roleLabel = acc != null && acc.isAdmin() ? "Quản trị viên (ADMIN)" : "Thu ngân (STAFF)";
-        JLabel lblUser = new JLabel("<html><b style='color:white;'>"
-                + (acc != null ? acc.getHoTenNv() : "") + "</b><br>"
-                + "<span style='color:#94A3B8;font-size:11px;'>" + roleLabel + "</span></html>");
-        JButton btnLogout = UIHelper.createButton("Đăng xuất", UIHelper.DANGER, "⎋");
-        btnLogout.addActionListener(e -> onLogout());
+        setLayout(new BorderLayout());
+        add(topPanel, BorderLayout.NORTH);
+        add(tabbedPane, BorderLayout.CENTER);
 
-        userBox.add(lblUser, BorderLayout.CENTER);
-        userBox.add(btnLogout, BorderLayout.SOUTH);
-        sidebar.add(userBox, BorderLayout.SOUTH);
-
-        // --- Right Area: Top Bar + CardLayout ---
-        JPanel rightArea = new JPanel(new BorderLayout());
-
-        JPanel topBar = new JPanel(new BorderLayout());
-        topBar.setBackground(Color.WHITE);
-        topBar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, UIHelper.CARD_BORDER),
-                new EmptyBorder(10, 16, 10, 16)
-        ));
-        lblHeaderTitle.setFont(new Font("Segoe UI", Font.BOLD, 17));
-        lblHeaderTitle.setForeground(UIHelper.PRIMARY_DARK);
-
-        lblClock.setForeground(new Color(90, 100, 115));
-        lblClock.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-
-        topBar.add(lblHeaderTitle, BorderLayout.WEST);
-        topBar.add(lblClock, BorderLayout.EAST);
-
-        contentPanel.add(dashboardPanel, "DASHBOARD");
-        contentPanel.add(posPanel, "POS");
-        contentPanel.add(productPanel, "PRODUCT");
-        contentPanel.add(importPanel, "IMPORT");
-        contentPanel.add(supplierPanel, "SUPPLIER");
-        contentPanel.add(customerPanel, "CUSTOMER");
-        contentPanel.add(statisticsPanel, "STATS");
-        contentPanel.add(employeeAccountPanel, "EMPLOYEE");
-
-        rightArea.add(topBar, BorderLayout.NORTH);
-        rightArea.add(contentPanel, BorderLayout.CENTER);
-
-        root.add(sidebar, BorderLayout.WEST);
-        root.add(rightArea, BorderLayout.CENTER);
-        setContentPane(root);
+        reloadCurrentTab();
     }
 
-    private void addNavButton(JPanel container, String key, String label, String headerTitle) {
-        JButton btn = new JButton(label);
-        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setForeground(new Color(226, 232, 240));
-        btn.setBackground(UIHelper.SIDEBAR_BG);
-        btn.setBorder(new EmptyBorder(8, 14, 8, 12));
-        btn.setFocusPainted(false);
-        btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.addActionListener(e -> switchCard(key, headerTitle));
-
-        navButtons.put(key, btn);
-        container.add(btn);
-        container.add(Box.createVerticalStrut(4));
+    private void reloadCurrentTab() {
+        Component selected = tabbedPane.getSelectedComponent();
+        if (selected == salesPanel) {
+            salesPanel.loadData();
+        } else if (selected == productPanel) {
+            productPanel.loadData();
+        } else if (selected == categoryPanel) {
+            categoryPanel.loadData();
+        } else if (selected == customerPanel) {
+            customerPanel.loadData();
+        } else if (selected == statsPanel) {
+            statsPanel.loadData();
+        } else if (selected == accountPanel && accountPanel != null) {
+            accountPanel.loadData();
+        }
     }
 
-    private void switchCard(String cardKey, String headerTitle) {
-        if ("EMPLOYEE".equals(cardKey) && !SessionManager.isAdmin()) {
-            UIHelper.showWarning(this, "Chức năng này chỉ dành cho Quản trị viên (ADMIN).");
+    private void doiMatKhau() {
+        JPasswordField txtOld = new JPasswordField();
+        JPasswordField txtNew = new JPasswordField();
+        JPasswordField txtConfirm = new JPasswordField();
+
+        JPanel panel = new JPanel(new GridLayout(3, 2, 6, 6));
+        panel.add(new JLabel("Mật khẩu cũ:"));
+        panel.add(txtOld);
+        panel.add(new JLabel("Mật khẩu mới:"));
+        panel.add(txtNew);
+        panel.add(new JLabel("Nhập lại mật khẩu mới:"));
+        panel.add(txtConfirm);
+
+        int opt = JOptionPane.showConfirmDialog(this, panel, "Đổi mật khẩu",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (opt != JOptionPane.OK_OPTION) return;
+
+        String oldP = new String(txtOld.getPassword());
+        String newP = new String(txtNew.getPassword());
+        String confP = new String(txtConfirm.getPassword());
+
+        if (ValidationUtil.isEmpty(oldP) || ValidationUtil.isEmpty(newP)) {
+            JOptionPane.showMessageDialog(this, "Không được để trống mật khẩu!");
             return;
         }
-        currentCard = cardKey;
-        lblHeaderTitle.setText(headerTitle);
-        cardLayout.show(contentPanel, cardKey);
-
-        for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
-            boolean active = entry.getKey().equals(cardKey);
-            entry.getValue().setBackground(active ? UIHelper.SIDEBAR_ACTIVE : UIHelper.SIDEBAR_BG);
-            entry.getValue().setForeground(active ? Color.WHITE : new Color(203, 213, 225));
-            entry.getValue().setFont(entry.getValue().getFont().deriveFont(active ? Font.BOLD : Font.PLAIN));
+        if (newP.length() < 6) {
+            JOptionPane.showMessageDialog(this, "Mật khẩu mới phải từ 6 ký tự trở lên!");
+            return;
         }
-        refreshCurrentCard();
-    }
+        if (!newP.equals(confP)) {
+            JOptionPane.showMessageDialog(this, "Mật khẩu xác nhận không khớp!");
+            return;
+        }
 
-    private void refreshCurrentCard() {
-        switch (currentCard) {
-            case "DASHBOARD" -> dashboardPanel.refreshData();
-            case "POS" -> posPanel.refreshData();
-            case "PRODUCT" -> productPanel.refreshData();
-            case "IMPORT" -> importPanel.refreshData();
-            case "SUPPLIER" -> supplierPanel.refreshData();
-            case "CUSTOMER" -> customerPanel.refreshData();
-            case "STATS" -> statisticsPanel.refreshData();
-            case "EMPLOYEE" -> employeeAccountPanel.refreshData();
+        try {
+            boolean ok = new AccountDAO().changePassword(currentAccount.getTenDangNhap(), oldP, newP);
+            if (ok) {
+                JOptionPane.showMessageDialog(this, "Đổi mật khẩu thành công!");
+            } else {
+                JOptionPane.showMessageDialog(this, "Mật khẩu cũ không đúng!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception ex) {
+            ValidationUtil.showSqlError(this, "Lỗi đổi mật khẩu", ex);
         }
     }
 
-    private void startClock() {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-        Timer timer = new Timer(1000, e -> lblClock.setText(LocalDateTime.now().format(fmt)));
-        lblClock.setText(LocalDateTime.now().format(fmt));
-        timer.start();
-    }
-
-    private void onLogout() {
-        int opt = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn đăng xuất khỏi hệ thống?",
-                "Xác nhận đăng xuất", JOptionPane.YES_NO_OPTION);
+    private void dangXuat() {
+        int opt = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất không?",
+                "Xác nhận", JOptionPane.YES_NO_OPTION);
         if (opt == JOptionPane.YES_OPTION) {
-            SessionManager.clear();
             new LoginFrame().setVisible(true);
             dispose();
-        }
-    }
-
-    private void onExit() {
-        int opt = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn thoát chương trình?",
-                "Xác nhận thoát", JOptionPane.YES_NO_OPTION);
-        if (opt == JOptionPane.YES_OPTION) {
-            System.exit(0);
         }
     }
 }

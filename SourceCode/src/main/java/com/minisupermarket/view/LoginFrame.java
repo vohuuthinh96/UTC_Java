@@ -2,167 +2,79 @@ package com.minisupermarket.view;
 
 import com.minisupermarket.dao.AccountDAO;
 import com.minisupermarket.model.Account;
-import com.minisupermarket.util.SessionManager;
-import com.minisupermarket.util.UIHelper;
 import com.minisupermarket.util.ValidationUtil;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Man hinh dang nhap he thong Quan ly Sieu thi Mini.
+ * Form dang nhap don gian.
  */
 public class LoginFrame extends JFrame {
 
     private final AccountDAO accountDAO = new AccountDAO();
-    private final JTextField txtUsername = new JTextField("admin", 22);
-    private final JPasswordField txtPassword = new JPasswordField("123456", 22);
-    private final JCheckBox chkShowPass = new JCheckBox("Hiện mật khẩu");
+    private final JTextField txtUser = new JTextField("admin", 18);
+    private final JPasswordField txtPass = new JPasswordField("123456", 18);
 
     public LoginFrame() {
-        setTitle("Đăng nhập - Hệ thống Quản lý Siêu thị Mini");
-        setIconImage(UIHelper.createAppIcon());
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(760, 455);
-        setMinimumSize(new Dimension(700, 420));
+        setTitle("Đăng nhập - Quản lý Siêu thị Mini");
+        setSize(380, 220);
+        setResizable(false);
         setLocationRelativeTo(null);
-        initUI();
-    }
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-    private void initUI() {
-        JPanel root = new JPanel(new GridLayout(1, 2));
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
 
-        // Panel trai: Branding
-        JPanel left = new JPanel(new GridBagLayout());
-        left.setBackground(UIHelper.SIDEBAR_BG);
-        left.setBorder(new EmptyBorder(30, 28, 30, 28));
+        JLabel lblTitle = new JLabel("ĐĂNG NHẬP HỆ THỐNG", SwingConstants.CENTER);
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 16));
+        mainPanel.add(lblTitle, BorderLayout.NORTH);
 
-        JPanel brandBox = new JPanel();
-        brandBox.setOpaque(false);
-        brandBox.setLayout(new BoxLayout(brandBox, BoxLayout.Y_AXIS));
+        JPanel formPanel = new JPanel(new GridLayout(2, 2, 8, 10));
+        formPanel.add(new JLabel("Tên đăng nhập:"));
+        formPanel.add(txtUser);
+        formPanel.add(new JLabel("Mật khẩu:"));
+        formPanel.add(txtPass);
+        mainPanel.add(formPanel, BorderLayout.CENTER);
 
-        JLabel lblIcon = new JLabel(new ImageIcon(UIHelper.createAppIcon()));
-        lblIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        JButton btnLogin = new JButton("Đăng nhập");
+        JButton btnExit = new JButton("Thoát");
 
-        JLabel lblTitle = new JLabel("SIÊU THỊ MINI UTC MART");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        lblTitle.setForeground(Color.WHITE);
-        lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnLogin.addActionListener(e -> xuLyDangNhap());
+        btnExit.addActionListener(e -> System.exit(0));
 
-        JLabel lblSub = new JLabel("<html><div style='text-align:center;color:#CBD5E1;margin-top:8px;'>"
-                + "Hệ thống Quản lý Bán hàng, Kho &amp; Thống kê<br><br>"
-                + "<b>Học phần:</b> Công nghệ Java<br>"
-                + "<b>Nhóm thực hiện:</b><br>"
-                + "Nguyễn Trần Nhật Vũ (Nhóm trưởng)<br>"
-                + "Võ Hữu Thịnh • Dương Thu Trang • Nguyễn Tuấn Anh"
-                + "</div></html>");
-        lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnPanel.add(btnLogin);
+        btnPanel.add(btnExit);
+        mainPanel.add(btnPanel, BorderLayout.SOUTH);
 
-        brandBox.add(lblIcon);
-        brandBox.add(Box.createVerticalStrut(16));
-        brandBox.add(lblTitle);
-        brandBox.add(Box.createVerticalStrut(10));
-        brandBox.add(lblSub);
-        left.add(brandBox);
-
-        // Panel phai: Form dang nhap
-        JPanel right = new JPanel(new GridBagLayout());
-        right.setBackground(Color.WHITE);
-        right.setBorder(new EmptyBorder(24, 32, 24, 32));
-
-        GridBagConstraints g = new GridBagConstraints();
-        g.gridx = 0;
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 1;
-        g.insets = new Insets(5, 0, 5, 0);
-
-        JLabel lblLogin = new JLabel("ĐĂNG NHẬP HỆ THỐNG");
-        lblLogin.setFont(new Font("Segoe UI", Font.BOLD, 19));
-        lblLogin.setForeground(UIHelper.PRIMARY_DARK);
-        g.gridy = 0;
-        g.insets = new Insets(0, 0, 14, 0);
-        right.add(lblLogin, g);
-
-        g.insets = new Insets(4, 0, 2, 0);
-        g.gridy = 1;
-        right.add(new JLabel("Tên đăng nhập:"), g);
-
-        g.gridy = 2;
-        txtUsername.setPreferredSize(new Dimension(240, 34));
-        right.add(txtUsername, g);
-
-        g.gridy = 3;
-        g.insets = new Insets(10, 0, 2, 0);
-        right.add(new JLabel("Mật khẩu:"), g);
-
-        g.gridy = 4;
-        g.insets = new Insets(4, 0, 2, 0);
-        txtPassword.setPreferredSize(new Dimension(240, 34));
-        char defaultEcho = txtPassword.getEchoChar();
-        right.add(txtPassword, g);
-
-        g.gridy = 5;
-        chkShowPass.setOpaque(false);
-        chkShowPass.addActionListener(e -> txtPassword.setEchoChar(chkShowPass.isSelected() ? (char) 0 : defaultEcho));
-        right.add(chkShowPass, g);
-
-        JButton btnLogin = UIHelper.createButton("Đăng nhập", UIHelper.PRIMARY, "→");
-        btnLogin.setPreferredSize(new Dimension(240, 38));
-        btnLogin.addActionListener(e -> onLogin());
-        g.gridy = 6;
-        g.insets = new Insets(14, 0, 8, 0);
-        right.add(btnLogin, g);
-
-        JButton btnDbConfig = UIHelper.createSecondaryButton("Cấu hình kết nối MySQL...");
-        btnDbConfig.addActionListener(e -> new DbConfigDialog(this).setVisible(true));
-        g.gridy = 7;
-        g.insets = new Insets(2, 0, 6, 0);
-        right.add(btnDbConfig, g);
-
-        JLabel lblHint = new JLabel("<html><div style='color:#64748B;font-size:11px;'>"
-                + "Tài khoản mẫu: <b>admin</b> / <b>123456</b> (Quản trị)<br>"
-                + "hoặc <b>thinh</b> / <b>123456</b> (Thu ngân)"
-                + "</div></html>");
-        g.gridy = 8;
-        g.insets = new Insets(8, 0, 0, 0);
-        right.add(lblHint, g);
-
-        root.add(left);
-        root.add(right);
-        setContentPane(root);
+        setContentPane(mainPanel);
         getRootPane().setDefaultButton(btnLogin);
     }
 
-    private void onLogin() {
-        String username = txtUsername.getText().trim();
-        String password = new String(txtPassword.getPassword());
+    private void xuLyDangNhap() {
+        String user = txtUser.getText().trim();
+        String pass = new String(txtPass.getPassword());
 
-        if (ValidationUtil.isBlank(username)) {
-            UIHelper.showWarning(this, "Vui lòng nhập tên đăng nhập.");
-            txtUsername.requestFocus();
-            return;
-        }
-        if (ValidationUtil.isBlank(password)) {
-            UIHelper.showWarning(this, "Vui lòng nhập mật khẩu.");
-            txtPassword.requestFocus();
+        if (ValidationUtil.isEmpty(user) || ValidationUtil.isEmpty(pass)) {
+            JOptionPane.showMessageDialog(this, "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!",
+                    "Thông báo", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         try {
-            Account acc = accountDAO.authenticate(username, password);
+            Account acc = accountDAO.login(user, pass);
             if (acc == null) {
-                UIHelper.showError(this, "Sai tên đăng nhập hoặc mật khẩu. Vui lòng thử lại.");
-                txtPassword.setText("");
-                txtPassword.requestFocus();
+                JOptionPane.showMessageDialog(this, "Sai tên đăng nhập hoặc mật khẩu!",
+                        "Lỗi đăng nhập", JOptionPane.ERROR_MESSAGE);
+                txtPass.setText("");
+                txtPass.requestFocus();
                 return;
             }
-            SessionManager.setCurrentAccount(acc);
-            MainFrame mainFrame = new MainFrame();
-            mainFrame.setVisible(true);
+            new MainFrame(acc).setVisible(true);
             dispose();
         } catch (Exception ex) {
-            UIHelper.showSqlError(this, "Không thể đăng nhập", ex);
+            ValidationUtil.showSqlError(this, "Không thể đăng nhập", ex);
         }
     }
 }
