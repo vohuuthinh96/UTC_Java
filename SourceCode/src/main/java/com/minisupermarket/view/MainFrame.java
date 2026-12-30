@@ -50,12 +50,13 @@ public class MainFrame extends JFrame {
         JMenuItem miGioiThieu = new JMenuItem("Thông tin nhóm");
         miGioiThieu.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Phần mềm Quản lý Siêu thị Mini\n"
-                        + "Học phần: Công nghệ Java\n\n"
+                        + "Học phần: Công nghệ Java\n"
+                        + "Lớp: CNTT.C5-T67\n"
                         + "Nhóm thực hiện:\n"
-                        + "1. Võ Hữu Thịnh (Nhóm trưởng)\n"
-                        + "2. Nguyễn Trần Nhật Vũ\n"
-                        + "3. Dương Thu Trang\n"
-                        + "4. Nguyễn Tuấn Anh",
+                        + "1. Võ Hữu Thịnh - 26T600573 (Nhóm trưởng)\n"
+                        + "2. Nguyễn Trần Nhật Vũ - 26T600582\n"
+                        + "3. Dương Thu Trang - 26T600577\n"
+                        + "4. Nguyễn Tuấn Anh - 26T600512",
                 "Thông tin chương trình", JOptionPane.INFORMATION_MESSAGE));
         mTroGiup.add(miGioiThieu);
 

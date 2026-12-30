@@ -1,11 +1,13 @@
 # Phần mềm Quản lý Siêu thị Mini (Java Swing + JDBC + MySQL)
 
 **Học phần:** Công nghệ Java  
+**Giảng viên hướng dẫn:** TS. Đào Thị Lệ Thủy  
+**Lớp:** CNTT.C5-T67  
 **Nhóm thực hiện:**
-1. Võ Hữu Thịnh (Nhóm trưởng)
-2. Nguyễn Trần Nhật Vũ
-3. Dương Thu Trang
-4. Nguyễn Tuấn Anh
+1. Võ Hữu Thịnh - 26T600573 (Nhóm trưởng)
+2. Nguyễn Trần Nhật Vũ - 26T600582
+3. Dương Thu Trang - 26T600577
+4. Nguyễn Tuấn Anh - 26T600512
 
 ## Hướng dẫn chạy
 1. Bật **MySQL** trong XAMPP.
