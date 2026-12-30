@@ -52,8 +52,8 @@ public class MainFrame extends JFrame {
                 "Phần mềm Quản lý Siêu thị Mini\n"
                         + "Học phần: Công nghệ Java\n\n"
                         + "Nhóm thực hiện:\n"
-                        + "1. Nguyễn Trần Nhật Vũ (Nhóm trưởng)\n"
-                        + "2. Võ Hữu Thịnh\n"
+                        + "1. Võ Hữu Thịnh (Nhóm trưởng)\n"
+                        + "2. Nguyễn Trần Nhật Vũ\n"
                         + "3. Dương Thu Trang\n"
                         + "4. Nguyễn Tuấn Anh",
                 "Thông tin chương trình", JOptionPane.INFORMATION_MESSAGE));

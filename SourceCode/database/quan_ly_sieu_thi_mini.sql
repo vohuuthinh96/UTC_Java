@@ -1,7 +1,7 @@
 -- =============================================================================
 -- CO SO DU LIEU: QUAN LY SIEU THI MINI (6 BANG CO BAN)
 -- Hoc phan: Cong nghe Java (Java Swing + JDBC + MySQL)
--- Nhom: Nguyen Tran Nhat Vu (Nhom truong), Vo Huu Thinh, Duong Thu Trang, Nguyen Tuan Anh
+-- Nhom: Vo Huu Thinh (Nhom truong), Nguyen Tran Nhat Vu, Duong Thu Trang, Nguyen Tuan Anh
 -- =============================================================================
 
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
