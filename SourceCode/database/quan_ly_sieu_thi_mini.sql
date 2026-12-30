@@ -4,6 +4,8 @@
 -- Nhom: Nguyen Tran Nhat Vu (Nhom truong), Vo Huu Thinh, Duong Thu Trang, Nguyen Tuan Anh
 -- =============================================================================
 
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 DROP DATABASE IF EXISTS quan_ly_sieu_thi_mini;
 CREATE DATABASE quan_ly_sieu_thi_mini
     CHARACTER SET utf8mb4
