@@ -65,6 +65,7 @@ public class ProductPanel extends JPanel {
     private final JTextField txtSearchDm = new JTextField(20);
     private final DefaultTableModel catModel;
     private final JTable tblCategories;
+    private String suggestedCategoryCode = "";
 
     public ProductPanel() {
         setLayout(new BorderLayout());
@@ -233,6 +234,7 @@ public class ProductPanel extends JPanel {
         g.insets = new Insets(5, 8, 5, 8);
         g.fill = GridBagConstraints.HORIZONTAL;
 
+        txtMaDm.setToolTipText("Mã được tự sinh, bạn có thể sửa nếu muốn dùng mã khác");
         addField(formGrid, g, 0, 0, "Mã danh mục (*):", txtMaDm);
         addField(formGrid, g, 2, 0, "Tên danh mục (*):", txtTenDm);
         addField(formGrid, g, 4, 0, "Mô tả:", txtMoTaDm);
@@ -247,7 +249,10 @@ public class ProductPanel extends JPanel {
         btnAdd.addActionListener(e -> onAddCategory());
         btnUpdate.addActionListener(e -> onUpdateCategory());
         btnDelete.addActionListener(e -> onDeleteCategory());
-        btnReset.addActionListener(e -> clearCategoryForm());
+        btnReset.addActionListener(e -> {
+            clearCategoryForm();
+            suggestCategoryCode();
+        });
 
         btnBar.add(btnAdd);
         btnBar.add(btnUpdate);
@@ -298,7 +303,9 @@ public class ProductPanel extends JPanel {
 
     public void refreshData() {
         loadCombos();
-        loadCategories(txtSearchDm.getText());
+        if (loadCategories(txtSearchDm.getText())) {
+            suggestCategoryCode();
+        }
         searchProducts();
     }
 
@@ -558,22 +565,42 @@ public class ProductPanel extends JPanel {
     }
 
     // --- CRUD Danh muc ---
-    private void loadCategories(String keyword) {
+    private boolean loadCategories(String keyword) {
         try {
             List<Category> list = categoryDAO.search(keyword);
             catModel.setRowCount(0);
             for (Category c : list) {
                 catModel.addRow(new Object[]{c.getMaDm(), c.getTenDm(), c.getMoTa()});
             }
+            return true;
         } catch (Exception ex) {
             UIHelper.showSqlError(this, "Không thể tải danh mục", ex);
+            return false;
+        }
+    }
+
+    /**
+     * Dien ma tu sinh vao form them moi. Giu nguyen ma neu dang sua danh muc
+     * hoac nguoi dung da tu nhap ma khac.
+     */
+    private void suggestCategoryCode() {
+        String current = txtMaDm.getText().trim();
+        if (!txtMaDm.isEditable() || !(current.isEmpty() || current.equalsIgnoreCase(suggestedCategoryCode))) {
+            return;
+        }
+        try {
+            suggestedCategoryCode = categoryDAO.generateNextCode();
+            txtMaDm.setText(suggestedCategoryCode);
+        } catch (Exception ex) {
+            UIHelper.showSqlError(this, "Không thể tự sinh mã danh mục", ex);
         }
     }
 
     private void onAddCategory() {
         String ma = txtMaDm.getText().trim().toUpperCase();
         String ten = txtTenDm.getText().trim();
-        if (!ValidationUtil.isValidCode(ma)) {
+        boolean autoCode = txtMaDm.isEditable() && (ma.isEmpty() || ma.equals(suggestedCategoryCode));
+        if (!autoCode && !ValidationUtil.isValidCode(ma)) {
             UIHelper.showWarning(this, "Mã danh mục phải từ 2-20 ký tự (VD: DM07).");
             return;
         }
@@ -582,12 +609,16 @@ public class ProductPanel extends JPanel {
             return;
         }
         try {
+            if (autoCode) {
+                // Sinh lai ngay truoc khi luu de tranh trung voi ma vua duoc tao o noi khac
+                ma = categoryDAO.generateNextCode();
+            }
             if (categoryDAO.existsById(ma)) {
                 UIHelper.showWarning(this, "Mã danh mục " + ma + " đã tồn tại.");
                 return;
             }
             categoryDAO.insert(new Category(ma, ten, txtMoTaDm.getText().trim()));
-            UIHelper.showInfo(this, "Thêm danh mục thành công!");
+            UIHelper.showInfo(this, "Thêm danh mục " + ma + " thành công!");
             clearCategoryForm();
             refreshData();
         } catch (Exception ex) {
