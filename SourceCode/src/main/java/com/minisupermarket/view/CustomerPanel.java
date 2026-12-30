@@ -106,6 +106,9 @@ public class CustomerPanel extends JPanel {
         if (!ValidationUtil.isValidPhone(sdt)) {
             throw new IllegalArgumentException("Số điện thoại không hợp lệ (bắt đầu bằng 0, 9-11 chữ số)!");
         }
+        ValidationUtil.checkMax(ma, 20, "Mã KH");
+        ValidationUtil.checkMax(ten, 100, "Họ tên");
+        ValidationUtil.checkMax(txtDiaChi.getText(), 200, "Địa chỉ");
         return new Customer(ma, ten, sdt, txtDiaChi.getText());
     }
 

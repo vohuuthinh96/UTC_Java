@@ -105,6 +105,14 @@ public class AccountPanel extends JPanel {
             return;
         }
         try {
+            ValidationUtil.checkMax(u, 50, "Tên đăng nhập");
+            ValidationUtil.checkMax(p, 100, "Mật khẩu");
+            ValidationUtil.checkMax(name, 100, "Họ tên");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+            return;
+        }
+        try {
             if (accountDAO.exists(u)) {
                 JOptionPane.showMessageDialog(this, "Tên đăng nhập đã tồn tại!");
                 return;
@@ -127,6 +135,13 @@ public class AccountPanel extends JPanel {
         String name = txtHoTen.getText().trim();
         if (ValidationUtil.isEmpty(p) || ValidationUtil.isEmpty(name)) {
             JOptionPane.showMessageDialog(this, "Không được để trống mật khẩu hoặc họ tên!");
+            return;
+        }
+        try {
+            ValidationUtil.checkMax(p, 100, "Mật khẩu");
+            ValidationUtil.checkMax(name, 100, "Họ tên");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
             return;
         }
         try {

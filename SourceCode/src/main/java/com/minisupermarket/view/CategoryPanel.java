@@ -100,6 +100,14 @@ public class CategoryPanel extends JPanel {
             return;
         }
         try {
+            ValidationUtil.checkMax(ma, 20, "Mã danh mục");
+            ValidationUtil.checkMax(ten, 100, "Tên danh mục");
+            ValidationUtil.checkMax(txtMoTa.getText(), 200, "Mô tả");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+            return;
+        }
+        try {
             if (categoryDAO.exists(ma)) {
                 JOptionPane.showMessageDialog(this, "Mã danh mục đã tồn tại!");
                 return;
@@ -120,6 +128,13 @@ public class CategoryPanel extends JPanel {
         }
         if (ValidationUtil.isEmpty(txtTen.getText())) {
             JOptionPane.showMessageDialog(this, "Tên danh mục không được để trống!");
+            return;
+        }
+        try {
+            ValidationUtil.checkMax(txtTen.getText(), 100, "Tên danh mục");
+            ValidationUtil.checkMax(txtMoTa.getText(), 200, "Mô tả");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
             return;
         }
         try {

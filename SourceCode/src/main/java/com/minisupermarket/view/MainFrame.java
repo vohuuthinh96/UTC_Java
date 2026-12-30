@@ -149,6 +149,12 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Mật khẩu mới phải từ 6 ký tự trở lên!");
             return;
         }
+        try {
+            ValidationUtil.checkMax(newP, 100, "Mật khẩu mới");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+            return;
+        }
         if (!newP.equals(confP)) {
             JOptionPane.showMessageDialog(this, "Mật khẩu xác nhận không khớp!");
             return;

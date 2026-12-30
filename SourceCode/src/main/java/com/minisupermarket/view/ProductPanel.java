@@ -160,6 +160,9 @@ public class ProductPanel extends JPanel {
         if (dm == null) {
             throw new IllegalArgumentException("Vui lòng chọn Danh mục!");
         }
+        ValidationUtil.checkMax(ma, 20, "Mã SP");
+        ValidationUtil.checkMax(ten, 150, "Tên sản phẩm");
+        ValidationUtil.checkMax(dvt, 30, "Đơn vị tính");
         double gia;
         int sl;
         try {

@@ -20,6 +20,12 @@ public class ValidationUtil {
         return phone != null && phone.trim().matches("^0\\d{8,10}$");
     }
 
+    public static void checkMax(String value, int max, String field) {
+        if (value != null && value.trim().length() > max) {
+            throw new IllegalArgumentException(field + " tối đa " + max + " ký tự!");
+        }
+    }
+
     public static String formatMoney(double amount) {
         return MONEY_FMT.format(amount) + " đ";
     }
