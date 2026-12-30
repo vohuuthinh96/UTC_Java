@@ -3,6 +3,7 @@ package com.minisupermarket.view;
 import com.minisupermarket.dao.SupplierDAO;
 import com.minisupermarket.model.Supplier;
 import com.minisupermarket.util.FormatUtil;
+import com.minisupermarket.util.SessionManager;
 import com.minisupermarket.util.UIHelper;
 import com.minisupermarket.util.ValidationUtil;
 
@@ -14,10 +15,12 @@ import java.util.List;
 
 /**
  * Man hinh Quan ly Nha cung cap (Them, Sua, Xoa, Tim kiem, Lam moi).
+ * ADMIN duoc them/sua/xoa; THU_NGAN chi xem va tim kiem.
  */
 public class SupplierPanel extends JPanel {
 
     private final SupplierDAO supplierDAO = new SupplierDAO();
+    private final boolean canManageCatalog = SessionManager.isAdmin();
 
     private final JTextField txtMaNcc = new JTextField(15);
     private final JTextField txtTenNcc = new JTextField(22);
@@ -53,20 +56,25 @@ public class SupplierPanel extends JPanel {
 
         JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         btnBar.setOpaque(false);
-        JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
-        JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
-        JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
         JButton btnReset = UIHelper.createSecondaryButton("Làm mới form");
-
-        btnAdd.addActionListener(e -> onAdd());
-        btnUpdate.addActionListener(e -> onUpdate());
-        btnDelete.addActionListener(e -> onDelete());
         btnReset.addActionListener(e -> clearForm());
 
-        btnBar.add(btnAdd);
-        btnBar.add(btnUpdate);
-        btnBar.add(btnDelete);
+        if (canManageCatalog) {
+            JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
+            JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
+            JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
+            btnAdd.addActionListener(e -> onAdd());
+            btnUpdate.addActionListener(e -> onUpdate());
+            btnDelete.addActionListener(e -> onDelete());
+            btnBar.add(btnAdd);
+            btnBar.add(btnUpdate);
+            btnBar.add(btnDelete);
+        }
         btnBar.add(btnReset);
+
+        if (!canManageCatalog) {
+            applyReadOnly();
+        }
 
         formCard.add(formGrid, BorderLayout.CENTER);
         formCard.add(btnBar, BorderLayout.SOUTH);
@@ -111,6 +119,23 @@ public class SupplierPanel extends JPanel {
 
         tableCard.add(new JScrollPane(table), BorderLayout.CENTER);
         add(tableCard, BorderLayout.CENTER);
+    }
+
+    private boolean ensureCanManageCatalog() {
+        if (canManageCatalog) {
+            return true;
+        }
+        UIHelper.showWarning(this, "Thu ngân chỉ được xem nhà cung cấp, không được thêm, sửa hoặc xóa.");
+        return false;
+    }
+
+    private void applyReadOnly() {
+        txtMaNcc.setEditable(false);
+        txtTenNcc.setEditable(false);
+        txtSdt.setEditable(false);
+        txtEmail.setEditable(false);
+        txtDiaChi.setEditable(false);
+        txtGhiChu.setEditable(false);
     }
 
     private void addField(JPanel panel, GridBagConstraints g, int x, int y, String label, JComponent field) {
@@ -169,6 +194,9 @@ public class SupplierPanel extends JPanel {
     }
 
     private void onAdd() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         try {
             Supplier s = buildFromForm();
             if (supplierDAO.existsById(s.getMaNcc())) {
@@ -187,6 +215,9 @@ public class SupplierPanel extends JPanel {
     }
 
     private void onUpdate() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         if (txtMaNcc.isEditable()) {
             UIHelper.showWarning(this, "Vui lòng chọn một nhà cung cấp trong bảng để cập nhật.");
             return;
@@ -205,6 +236,9 @@ public class SupplierPanel extends JPanel {
     }
 
     private void onDelete() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         int row = table.getSelectedRow();
         if (row < 0) {
             UIHelper.showWarning(this, "Vui lòng chọn nhà cung cấp cần xóa.");
@@ -227,12 +261,15 @@ public class SupplierPanel extends JPanel {
 
     private void clearForm() {
         txtMaNcc.setText("");
-        txtMaNcc.setEditable(true);
+        txtMaNcc.setEditable(canManageCatalog);
         txtTenNcc.setText("");
         txtSdt.setText("");
         txtEmail.setText("");
         txtDiaChi.setText("");
         txtGhiChu.setText("");
         table.clearSelection();
+        if (!canManageCatalog) {
+            applyReadOnly();
+        }
     }
 }

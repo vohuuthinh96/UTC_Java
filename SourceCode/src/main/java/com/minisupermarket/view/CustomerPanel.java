@@ -3,6 +3,7 @@ package com.minisupermarket.view;
 import com.minisupermarket.dao.CustomerDAO;
 import com.minisupermarket.model.Customer;
 import com.minisupermarket.util.FormatUtil;
+import com.minisupermarket.util.SessionManager;
 import com.minisupermarket.util.UIHelper;
 import com.minisupermarket.util.ValidationUtil;
 
@@ -14,10 +15,12 @@ import java.util.List;
 
 /**
  * Man hinh Quan ly Khach hang thanh vien & Diem tich luy.
+ * ADMIN duoc xoa khach hang va sua diem; THU_NGAN duoc them/sua thong tin lien he.
  */
 public class CustomerPanel extends JPanel {
 
     private final CustomerDAO customerDAO = new CustomerDAO();
+    private final boolean canManagePointsAndDelete = SessionManager.isAdmin();
 
     private final JTextField txtMaKh = new JTextField(14);
     private final JTextField txtHoTen = new JTextField(20);
@@ -54,18 +57,25 @@ public class CustomerPanel extends JPanel {
         btnBar.setOpaque(false);
         JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
         JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
-        JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
         JButton btnReset = UIHelper.createSecondaryButton("Làm mới form");
 
         btnAdd.addActionListener(e -> onAdd());
         btnUpdate.addActionListener(e -> onUpdate());
-        btnDelete.addActionListener(e -> onDelete());
         btnReset.addActionListener(e -> clearForm());
 
         btnBar.add(btnAdd);
         btnBar.add(btnUpdate);
-        btnBar.add(btnDelete);
+        if (canManagePointsAndDelete) {
+            JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
+            btnDelete.addActionListener(e -> onDelete());
+            btnBar.add(btnDelete);
+        }
         btnBar.add(btnReset);
+
+        if (!canManagePointsAndDelete) {
+            txtDiem.setEditable(false);
+            txtDiem.setText("0");
+        }
 
         formCard.add(formGrid, BorderLayout.CENTER);
         formCard.add(btnBar, BorderLayout.SOUTH);
@@ -164,7 +174,9 @@ public class CustomerPanel extends JPanel {
         if (!ValidationUtil.isValidEmail(email)) {
             throw new IllegalArgumentException("Email không đúng định dạng.");
         }
-        int diem = ValidationUtil.parseNonNegativeInt(txtDiem.getText(), "Điểm tích lũy");
+        int diem = canManagePointsAndDelete
+                ? ValidationUtil.parseNonNegativeInt(txtDiem.getText(), "Điểm tích lũy")
+                : 0;
 
         Customer c = new Customer();
         c.setMaKh(ma);
@@ -179,6 +191,9 @@ public class CustomerPanel extends JPanel {
     private void onAdd() {
         try {
             Customer c = buildFromForm();
+            if (!canManagePointsAndDelete) {
+                c.setDiemTichLuy(0);
+            }
             if (customerDAO.existsById(c.getMaKh())) {
                 UIHelper.showWarning(this, "Mã khách hàng " + c.getMaKh() + " đã tồn tại.");
                 return;
@@ -201,7 +216,16 @@ public class CustomerPanel extends JPanel {
         }
         try {
             Customer c = buildFromForm();
-            customerDAO.update(c);
+            if (canManagePointsAndDelete) {
+                customerDAO.update(c);
+            } else {
+                Customer existing = customerDAO.findById(c.getMaKh());
+                if (existing == null) {
+                    UIHelper.showWarning(this, "Không tìm thấy khách hàng " + c.getMaKh() + ".");
+                    return;
+                }
+                customerDAO.updateContactInfo(c);
+            }
             UIHelper.showInfo(this, "Cập nhật khách hàng thành công!");
             clearForm();
             refreshData();
@@ -213,6 +237,10 @@ public class CustomerPanel extends JPanel {
     }
 
     private void onDelete() {
+        if (!canManagePointsAndDelete) {
+            UIHelper.showWarning(this, "Thu ngân không được xóa khách hàng.");
+            return;
+        }
         int row = table.getSelectedRow();
         if (row < 0) {
             UIHelper.showWarning(this, "Vui lòng chọn khách hàng cần xóa.");
@@ -241,6 +269,7 @@ public class CustomerPanel extends JPanel {
         txtEmail.setText("");
         txtDiaChi.setText("");
         txtDiem.setText("0");
+        txtDiem.setEditable(canManagePointsAndDelete);
         table.clearSelection();
     }
 }

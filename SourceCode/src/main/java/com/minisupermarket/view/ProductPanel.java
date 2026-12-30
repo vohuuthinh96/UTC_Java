@@ -8,6 +8,7 @@ import com.minisupermarket.model.Product;
 import com.minisupermarket.model.Supplier;
 import com.minisupermarket.util.ExcelExportUtil;
 import com.minisupermarket.util.FormatUtil;
+import com.minisupermarket.util.SessionManager;
 import com.minisupermarket.util.UIHelper;
 import com.minisupermarket.util.ValidationUtil;
 
@@ -24,12 +25,14 @@ import java.util.List;
 
 /**
  * Man hinh Quan ly San pham (kem dinh kem anh, tim kiem da dieu kien, xuat Excel) va Quan ly Danh muc.
+ * ADMIN duoc them/sua/xoa; THU_NGAN chi xem va tim kiem.
  */
 public class ProductPanel extends JPanel {
 
     private final ProductDAO productDAO = new ProductDAO();
     private final CategoryDAO categoryDAO = new CategoryDAO();
     private final SupplierDAO supplierDAO = new SupplierDAO();
+    private final boolean canManageCatalog = SessionManager.isAdmin();
 
     // --- Tab San pham ---
     private final JTextField txtMaSp = new JTextField(10);
@@ -139,33 +142,40 @@ public class ProductPanel extends JPanel {
         imgPanel.setPreferredSize(new Dimension(140, 150));
         lblImagePreview.setBorder(BorderFactory.createLineBorder(UIHelper.CARD_BORDER));
         lblImagePreview.setPreferredSize(new Dimension(130, 115));
-        JButton btnPickImg = UIHelper.createSecondaryButton("Chọn ảnh...");
-        btnPickImg.addActionListener(e -> onChooseImage());
         imgPanel.add(lblImagePreview, BorderLayout.CENTER);
-        imgPanel.add(btnPickImg, BorderLayout.SOUTH);
+        if (canManageCatalog) {
+            JButton btnPickImg = UIHelper.createSecondaryButton("Chọn ảnh...");
+            btnPickImg.addActionListener(e -> onChooseImage());
+            imgPanel.add(btnPickImg, BorderLayout.SOUTH);
+        }
         formContent.add(imgPanel, BorderLayout.EAST);
 
         // Nut thao tac CRUD + Xuat Excel
         JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         btnBar.setOpaque(false);
-        JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
-        JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
-        JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
         JButton btnReset = UIHelper.createSecondaryButton("Làm mới form");
         JButton btnExcel = UIHelper.createButton("Xuất Excel", new Color(21, 128, 61), "↓");
-
-        btnAdd.addActionListener(e -> onAddProduct());
-        btnUpdate.addActionListener(e -> onUpdateProduct());
-        btnDelete.addActionListener(e -> onDeleteProduct());
         btnReset.addActionListener(e -> clearProductForm());
         btnExcel.addActionListener(e -> onExportProductsExcel());
 
-        btnBar.add(btnAdd);
-        btnBar.add(btnUpdate);
-        btnBar.add(btnDelete);
+        if (canManageCatalog) {
+            JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
+            JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
+            JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
+            btnAdd.addActionListener(e -> onAddProduct());
+            btnUpdate.addActionListener(e -> onUpdateProduct());
+            btnDelete.addActionListener(e -> onDeleteProduct());
+            btnBar.add(btnAdd);
+            btnBar.add(btnUpdate);
+            btnBar.add(btnDelete);
+        }
         btnBar.add(btnReset);
         btnBar.add(Box.createHorizontalStrut(12));
         btnBar.add(btnExcel);
+
+        if (!canManageCatalog) {
+            applyProductReadOnly();
+        }
 
         formCard.add(formContent, BorderLayout.CENTER);
         formCard.add(btnBar, BorderLayout.SOUTH);
@@ -241,23 +251,28 @@ public class ProductPanel extends JPanel {
 
         JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         btnBar.setOpaque(false);
-        JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
-        JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
-        JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
         JButton btnReset = UIHelper.createSecondaryButton("Làm mới");
-
-        btnAdd.addActionListener(e -> onAddCategory());
-        btnUpdate.addActionListener(e -> onUpdateCategory());
-        btnDelete.addActionListener(e -> onDeleteCategory());
         btnReset.addActionListener(e -> {
             clearCategoryForm();
             suggestCategoryCode();
         });
 
-        btnBar.add(btnAdd);
-        btnBar.add(btnUpdate);
-        btnBar.add(btnDelete);
+        if (canManageCatalog) {
+            JButton btnAdd = UIHelper.createButton("Thêm", UIHelper.SUCCESS, "+");
+            JButton btnUpdate = UIHelper.createButton("Cập nhật", UIHelper.PRIMARY, "✎");
+            JButton btnDelete = UIHelper.createButton("Xóa", UIHelper.DANGER, "✕");
+            btnAdd.addActionListener(e -> onAddCategory());
+            btnUpdate.addActionListener(e -> onUpdateCategory());
+            btnDelete.addActionListener(e -> onDeleteCategory());
+            btnBar.add(btnAdd);
+            btnBar.add(btnUpdate);
+            btnBar.add(btnDelete);
+        }
         btnBar.add(btnReset);
+
+        if (!canManageCatalog) {
+            applyCategoryReadOnly();
+        }
 
         formCard.add(formGrid, BorderLayout.CENTER);
         formCard.add(btnBar, BorderLayout.SOUTH);
@@ -289,6 +304,35 @@ public class ProductPanel extends JPanel {
         tableCard.add(new JScrollPane(tblCategories), BorderLayout.CENTER);
         panel.add(tableCard, BorderLayout.CENTER);
         return panel;
+    }
+
+    private boolean ensureCanManageCatalog() {
+        if (canManageCatalog) {
+            return true;
+        }
+        UIHelper.showWarning(this, "Thu ngân chỉ được xem sản phẩm và danh mục, không được thêm, sửa hoặc xóa.");
+        return false;
+    }
+
+    private void applyProductReadOnly() {
+        txtMaSp.setEditable(false);
+        txtMaVach.setEditable(false);
+        txtTenSp.setEditable(false);
+        txtDonVi.setEditable(false);
+        txtGiaNhap.setEditable(false);
+        txtGiaBan.setEditable(false);
+        txtTonKho.setEditable(false);
+        txtTonToiThieu.setEditable(false);
+        txtHanSuDung.setEditable(false);
+        cboDanhMuc.setEnabled(false);
+        cboNcc.setEnabled(false);
+        chkDangBan.setEnabled(false);
+    }
+
+    private void applyCategoryReadOnly() {
+        txtMaDm.setEditable(false);
+        txtTenDm.setEditable(false);
+        txtMoTaDm.setEditable(false);
     }
 
     private void addField(JPanel panel, GridBagConstraints g, int x, int y, String label, JComponent field) {
@@ -453,6 +497,9 @@ public class ProductPanel extends JPanel {
     }
 
     private void onAddProduct() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         try {
             Product p = buildProductFromForm();
             if (productDAO.existsById(p.getMaSp())) {
@@ -471,6 +518,9 @@ public class ProductPanel extends JPanel {
     }
 
     private void onUpdateProduct() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         if (txtMaSp.isEditable()) {
             UIHelper.showWarning(this, "Vui lòng chọn một sản phẩm trong bảng để cập nhật.");
             return;
@@ -489,6 +539,9 @@ public class ProductPanel extends JPanel {
     }
 
     private void onDeleteProduct() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         int r = tblProducts.getSelectedRow();
         if (r < 0) {
             UIHelper.showWarning(this, "Vui lòng chọn sản phẩm cần xóa.");
@@ -511,7 +564,7 @@ public class ProductPanel extends JPanel {
 
     private void clearProductForm() {
         txtMaSp.setText("");
-        txtMaSp.setEditable(true);
+        txtMaSp.setEditable(canManageCatalog);
         txtMaVach.setText("");
         txtTenSp.setText("");
         txtDonVi.setText("Cái");
@@ -524,9 +577,15 @@ public class ProductPanel extends JPanel {
         selectedImagePath = null;
         updateImagePreview(null);
         tblProducts.clearSelection();
+        if (!canManageCatalog) {
+            applyProductReadOnly();
+        }
     }
 
     private void onChooseImage() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         JFileChooser fc = new JFileChooser();
         fc.setFileFilter(new FileNameExtensionFilter("Hình ảnh (PNG, JPG, JPEG)", "png", "jpg", "jpeg"));
         if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -584,6 +643,9 @@ public class ProductPanel extends JPanel {
      * hoac nguoi dung da tu nhap ma khac.
      */
     private void suggestCategoryCode() {
+        if (!canManageCatalog) {
+            return;
+        }
         String current = txtMaDm.getText().trim();
         if (!txtMaDm.isEditable() || !(current.isEmpty() || current.equalsIgnoreCase(suggestedCategoryCode))) {
             return;
@@ -597,6 +659,9 @@ public class ProductPanel extends JPanel {
     }
 
     private void onAddCategory() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         String ma = txtMaDm.getText().trim().toUpperCase();
         String ten = txtTenDm.getText().trim();
         boolean autoCode = txtMaDm.isEditable() && (ma.isEmpty() || ma.equals(suggestedCategoryCode));
@@ -627,6 +692,9 @@ public class ProductPanel extends JPanel {
     }
 
     private void onUpdateCategory() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         if (txtMaDm.isEditable()) {
             UIHelper.showWarning(this, "Vui lòng chọn danh mục trong bảng để sửa.");
             return;
@@ -647,6 +715,9 @@ public class ProductPanel extends JPanel {
     }
 
     private void onDeleteCategory() {
+        if (!ensureCanManageCatalog()) {
+            return;
+        }
         int r = tblCategories.getSelectedRow();
         if (r < 0) {
             UIHelper.showWarning(this, "Vui lòng chọn danh mục cần xóa.");
@@ -669,9 +740,12 @@ public class ProductPanel extends JPanel {
 
     private void clearCategoryForm() {
         txtMaDm.setText("");
-        txtMaDm.setEditable(true);
+        txtMaDm.setEditable(canManageCatalog);
         txtTenDm.setText("");
         txtMoTaDm.setText("");
         tblCategories.clearSelection();
+        if (!canManageCatalog) {
+            applyCategoryReadOnly();
+        }
     }
 }

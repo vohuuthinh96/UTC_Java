@@ -54,14 +54,21 @@ public class CustomerDAO {
     }
 
     public boolean existsById(String maKh) throws SQLException {
-        String sql = "SELECT 1 FROM khach_hang WHERE ma_kh = ?";
+        return findById(maKh) != null;
+    }
+
+    public Customer findById(String maKh) throws SQLException {
+        String sql = "SELECT ma_kh, ho_ten, so_dien_thoai, email, dia_chi, diem_tich_luy, ngay_tham_gia FROM khach_hang WHERE ma_kh = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, maKh.trim());
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
             }
         }
+        return null;
     }
 
     public boolean insert(Customer c) throws SQLException {
@@ -88,6 +95,20 @@ public class CustomerDAO {
             ps.setString(4, emptyToNull(c.getDiaChi()));
             ps.setInt(5, c.getDiemTichLuy());
             ps.setString(6, c.getMaKh().trim());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    /** Cap nhat thong tin lien he, giu nguyen diem tich luy hien tai. */
+    public boolean updateContactInfo(Customer c) throws SQLException {
+        String sql = "UPDATE khach_hang SET ho_ten = ?, so_dien_thoai = ?, email = ?, dia_chi = ? WHERE ma_kh = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, c.getHoTen().trim());
+            ps.setString(2, c.getSoDienThoai().trim());
+            ps.setString(3, emptyToNull(c.getEmail()));
+            ps.setString(4, emptyToNull(c.getDiaChi()));
+            ps.setString(5, c.getMaKh().trim());
             return ps.executeUpdate() > 0;
         }
     }
