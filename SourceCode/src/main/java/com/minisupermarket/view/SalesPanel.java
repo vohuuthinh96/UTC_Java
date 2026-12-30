@@ -52,7 +52,7 @@ public class SalesPanel extends JPanel {
         searchBar.add(new JLabel("Tìm SP:"));
         searchBar.add(txtTimSp);
         JButton btnTim = new JButton("Tìm");
-        btnTim.addActionListener(e -> taiSanPham());
+        btnTim.addActionListener(e -> timKiemSanPham());
         searchBar.add(btnTim);
         leftPanel.add(searchBar, BorderLayout.NORTH);
 
@@ -136,13 +136,25 @@ public class SalesPanel extends JPanel {
     }
 
     private void taiSanPham() {
+        napSanPham(false);
+    }
+
+    private void timKiemSanPham() {
+        napSanPham(true);
+    }
+
+    private void napSanPham(boolean thongBaoKhiKhongTimThay) {
         try {
-            dsSp = productDAO.search(txtTimSp.getText(), "ALL");
+            String tuKhoa = txtTimSp.getText();
+            dsSp = productDAO.search(tuKhoa, "ALL");
             spModel.setRowCount(0);
             for (Product p : dsSp) {
                 spModel.addRow(new Object[]{
                         p.getMaSp(), p.getTenSp(), ValidationUtil.formatMoney(p.getGiaBan()), p.getSoLuongTon()
                 });
+            }
+            if (thongBaoKhiKhongTimThay && dsSp.isEmpty() && !ValidationUtil.isEmpty(tuKhoa)) {
+                ValidationUtil.showNotFound(this, "Không tìm thấy dữ liệu phù hợp với từ khóa đã nhập.");
             }
         } catch (Exception ex) {
             ValidationUtil.showSqlError(this, "Lỗi tải sản phẩm", ex);

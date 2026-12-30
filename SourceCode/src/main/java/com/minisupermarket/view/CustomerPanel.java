@@ -49,7 +49,7 @@ public class CustomerPanel extends JPanel {
         btnSua.addActionListener(e -> sua());
         btnXoa.addActionListener(e -> xoa());
         btnLamMoi.addActionListener(e -> lamMoi());
-        btnTim.addActionListener(e -> loadData());
+        btnTim.addActionListener(e -> timKiem());
 
         buttons.add(btnThem);
         buttons.add(btnSua);
@@ -85,11 +85,23 @@ public class CustomerPanel extends JPanel {
     }
 
     public void loadData() {
+        napBang(false);
+    }
+
+    private void timKiem() {
+        napBang(true);
+    }
+
+    private void napBang(boolean thongBaoKhiKhongTimThay) {
         try {
-            List<Customer> list = customerDAO.search(txtTim.getText());
+            String tuKhoa = txtTim.getText();
+            List<Customer> list = customerDAO.search(tuKhoa);
             model.setRowCount(0);
             for (Customer c : list) {
                 model.addRow(new Object[]{c.getMaKh(), c.getHoTen(), c.getSoDienThoai(), c.getDiaChi()});
+            }
+            if (thongBaoKhiKhongTimThay && list.isEmpty() && !ValidationUtil.isEmpty(tuKhoa)) {
+                ValidationUtil.showNotFound(this, "Không tìm thấy dữ liệu phù hợp với từ khóa đã nhập.");
             }
         } catch (Exception ex) {
             ValidationUtil.showSqlError(this, "Lỗi tải khách hàng", ex);

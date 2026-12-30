@@ -30,6 +30,13 @@ public class ValidationUtil {
         return MONEY_FMT.format(amount) + " đ";
     }
 
+    /**
+     * Thong bao khi tim kiem khong co ket qua (muc 3.5.7).
+     */
+    public static void showNotFound(Component parent, String message) {
+        JOptionPane.showMessageDialog(parent, message, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+    }
+
     public static void showSqlError(Component parent, String action, Exception e) {
         String msg = e.getMessage();
         if (e instanceof SQLException) {

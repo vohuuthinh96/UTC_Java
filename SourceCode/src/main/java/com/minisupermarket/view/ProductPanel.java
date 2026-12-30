@@ -74,7 +74,7 @@ public class ProductPanel extends JPanel {
         actionPanel.add(txtTimKiem);
         actionPanel.add(cboLocDm);
         JButton btnTim = new JButton("Tìm");
-        btnTim.addActionListener(e -> taiBangSanPham());
+        btnTim.addActionListener(e -> timKiemSanPham());
         actionPanel.add(btnTim);
 
         JPanel top = new JPanel(new BorderLayout(4, 4));
@@ -115,16 +115,30 @@ public class ProductPanel extends JPanel {
     }
 
     private void taiBangSanPham() {
+        napBangSanPham(false);
+    }
+
+    private void timKiemSanPham() {
+        napBangSanPham(true);
+    }
+
+    private void napBangSanPham(boolean thongBaoKhiKhongTimThay) {
         try {
             Category loc = (Category) cboLocDm.getSelectedItem();
             String maDm = (loc == null) ? "ALL" : loc.getMaDm();
-            List<Product> list = productDAO.search(txtTimKiem.getText(), maDm);
+            String tuKhoa = txtTimKiem.getText();
+            List<Product> list = productDAO.search(tuKhoa, maDm);
             model.setRowCount(0);
             for (Product p : list) {
                 model.addRow(new Object[]{
                         p.getMaSp(), p.getTenSp(), p.getMaDm(), p.getTenDm(),
                         p.getDonViTinh(), ValidationUtil.formatMoney(p.getGiaBan()), p.getSoLuongTon()
                 });
+            }
+            boolean coTuKhoa = !ValidationUtil.isEmpty(tuKhoa);
+            boolean coLocDm = maDm != null && !"ALL".equals(maDm);
+            if (thongBaoKhiKhongTimThay && list.isEmpty() && (coTuKhoa || coLocDm)) {
+                ValidationUtil.showNotFound(this, "Không tìm thấy dữ liệu phù hợp với từ khóa đã nhập.");
             }
         } catch (Exception ex) {
             ValidationUtil.showSqlError(this, "Lỗi tìm kiếm sản phẩm", ex);
