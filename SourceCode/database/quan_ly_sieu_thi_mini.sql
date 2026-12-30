@@ -2,8 +2,8 @@
 -- CO SO DU LIEU: HE THONG QUAN LY SIEU THI MINI
 -- Hoc phan: Cong nghe Java (Java Swing + JDBC + MySQL)
 -- Nhom thuc hien:
---   1. Nguyen Tran Nhat Vu (Nhom truong)
---   2. Vo Huu Thinh
+--   1. Vo Huu Thinh (Nhom truong)
+--   2. Nguyen Tran Nhat Vu
 --   3. Duong Thu Trang
 --   4. Nguyen Tuan Anh
 -- =============================================================================

@@ -101,8 +101,8 @@ public class MainFrame extends JFrame {
                 Học phần: Công nghệ Java (Java Swing + JDBC + MySQL)
 
                 Nhóm thực hiện (4 thành viên):
-                1. Nguyễn Trần Nhật Vũ (Nhóm trưởng)
-                2. Võ Hữu Thịnh
+                1. Võ Hữu Thịnh (Nhóm trưởng)
+                2. Nguyễn Trần Nhật Vũ
                 3. Dương Thu Trang
                 4. Nguyễn Tuấn Anh
 

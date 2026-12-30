@@ -4,8 +4,8 @@
 **Đề tài:** Quản lý siêu thị mini (UTC Mart)
 
 ## Nhóm thực hiện
-1. **Nguyễn Trần Nhật Vũ** (Nhóm trưởng)
-2. **Võ Hữu Thịnh**
+1. **Võ Hữu Thịnh** (Nhóm trưởng)
+2. **Nguyễn Trần Nhật Vũ**
 3. **Dương Thu Trang**
 4. **Nguyễn Tuấn Anh**
 
