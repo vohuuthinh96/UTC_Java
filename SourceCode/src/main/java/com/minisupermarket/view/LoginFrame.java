@@ -54,8 +54,10 @@ public class LoginFrame extends JFrame {
                 + "Hệ thống Quản lý Bán hàng, Kho &amp; Thống kê<br><br>"
                 + "<b>Học phần:</b> Công nghệ Java<br>"
                 + "<b>Nhóm thực hiện:</b><br>"
-                + "Võ Hữu Thịnh (Nhóm trưởng)<br>"
-                + "Nguyễn Trần Nhật Vũ • Dương Thu Trang • Nguyễn Tuấn Anh"
+                + "Võ Hữu Thịnh - 26T600573 (Nhóm trưởng)<br>"
+                + "Nguyễn Trần Nhật Vũ - 26T600582<br>"
+                + "Dương Thu Trang - 26T600577<br>"
+                + "Nguyễn Tuấn Anh - 26T600512"
                 + "</div></html>");
         lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);
 

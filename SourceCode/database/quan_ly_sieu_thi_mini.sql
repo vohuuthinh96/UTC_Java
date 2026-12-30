@@ -2,10 +2,10 @@
 -- CO SO DU LIEU: HE THONG QUAN LY SIEU THI MINI
 -- Hoc phan: Cong nghe Java (Java Swing + JDBC + MySQL)
 -- Nhom thuc hien:
---   1. Vo Huu Thinh (Nhom truong)
---   2. Nguyen Tran Nhat Vu
---   3. Duong Thu Trang
---   4. Nguyen Tuan Anh
+--   1. Vo Huu Thinh - 26T600573 (Nhom truong)
+--   2. Nguyen Tran Nhat Vu - 26T600582
+--   3. Duong Thu Trang - 26T600577
+--   4. Nguyen Tuan Anh - 26T600512
 -- =============================================================================
 
 DROP DATABASE IF EXISTS quan_ly_sieu_thi_mini;

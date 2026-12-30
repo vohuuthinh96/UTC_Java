@@ -4,10 +4,10 @@
 **Đề tài:** Quản lý siêu thị mini (UTC Mart)
 
 ## Nhóm thực hiện
-1. **Võ Hữu Thịnh** (Nhóm trưởng)
-2. **Nguyễn Trần Nhật Vũ**
-3. **Dương Thu Trang**
-4. **Nguyễn Tuấn Anh**
+1. **Võ Hữu Thịnh** - 26T600573 (Nhóm trưởng)
+2. **Nguyễn Trần Nhật Vũ** - 26T600582
+3. **Dương Thu Trang** - 26T600577
+4. **Nguyễn Tuấn Anh** - 26T600512
 
 ## Yêu cầu môi trường
 - **JDK:** Java 17 trở lên (khuyên dùng Eclipse Temurin JDK 21 LTS)

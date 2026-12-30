@@ -101,10 +101,10 @@ public class MainFrame extends JFrame {
                 Học phần: Công nghệ Java (Java Swing + JDBC + MySQL)
 
                 Nhóm thực hiện (4 thành viên):
-                1. Võ Hữu Thịnh (Nhóm trưởng)
-                2. Nguyễn Trần Nhật Vũ
-                3. Dương Thu Trang
-                4. Nguyễn Tuấn Anh
+                1. Võ Hữu Thịnh - 26T600573 (Nhóm trưởng)
+                2. Nguyễn Trần Nhật Vũ - 26T600582
+                3. Dương Thu Trang - 26T600577
+                4. Nguyễn Tuấn Anh - 26T600512
 
                 Phím tắt nhanh: Ctrl+1..8 chuyển màn hình | F5 làm mới | Ctrl+P đổi mật khẩu
                 """));
